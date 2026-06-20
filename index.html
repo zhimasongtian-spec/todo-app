@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #222;
+      min-height: 100vh;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    header h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px 16px 80px;
+    }
+
+    /* 追加フォーム */
+    .add-form {
+      background: #fff;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    .add-form input[type="text"] {
+      width: 100%;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s;
+      margin-bottom: 10px;
+    }
+
+    .add-form input[type="text"]:focus {
+      border-color: #4f7ef8;
+    }
+
+    .add-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .add-row select {
+      flex: 1;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 15px;
+      background: #fff;
+      outline: none;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23888' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+      cursor: pointer;
+    }
+
+    .btn-add {
+      background: #4f7ef8;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 20px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-add:hover {
+      background: #3a68e0;
+    }
+
+    /* フィルター */
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .filter-btn {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+      color: #555;
+    }
+
+    .filter-btn.active {
+      background: #4f7ef8;
+      border-color: #4f7ef8;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* タスクリスト */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: opacity 0.2s;
+    }
+
+    .task-card.done {
+      opacity: 0.6;
+    }
+
+    .task-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .task-name {
+      font-size: 16px;
+      font-weight: 500;
+      word-break: break-word;
+      margin-bottom: 6px;
+    }
+
+    .task-card.done .task-name {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    /* ステータスバッジ */
+    .status-select {
+      border: none;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      text-align: center;
+    }
+
+    .status-select.s-todo {
+      background: #eef0ff;
+      color: #4f5bd5;
+    }
+
+    .status-select.s-doing {
+      background: #fff4e0;
+      color: #d07d00;
+    }
+
+    .status-select.s-done {
+      background: #e6f9ee;
+      color: #1a9e4a;
+    }
+
+    .btn-delete {
+      background: none;
+      border: none;
+      color: #bbb;
+      font-size: 20px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 6px;
+      line-height: 1;
+      transition: color 0.15s, background 0.15s;
+      flex-shrink: 0;
+    }
+
+    .btn-delete:hover {
+      color: #e53935;
+      background: #ffeaea;
+    }
+
+    .empty {
+      text-align: center;
+      color: #bbb;
+      font-size: 15px;
+      padding: 40px 0;
+    }
+
+    /* カウント */
+    .count-bar {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 10px;
+      padding-left: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Todo</h1>
+</header>
+
+<div class="container">
+  <div class="add-form">
+    <input type="text" id="taskInput" placeholder="新しいタスクを入力…" maxlength="100">
+    <div class="add-row">
+      <select id="statusInput">
+        <option value="todo">未着手</option>
+        <option value="doing">着手中</option>
+        <option value="done">完了</option>
+      </select>
+      <button class="btn-add" onclick="addTask()">追加</button>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="setFilter('all', this)">すべて</button>
+    <button class="filter-btn" onclick="setFilter('todo', this)">未着手</button>
+    <button class="filter-btn" onclick="setFilter('doing', this)">着手中</button>
+    <button class="filter-btn" onclick="setFilter('done', this)">完了</button>
+  </div>
+
+  <div class="count-bar" id="countBar"></div>
+  <div class="task-list" id="taskList"></div>
+</div>
+
+<script>
+  const STATUS_LABEL = { todo: '未着手', doing: '着手中', done: '完了' };
+  let filter = 'all';
+
+  function loadTasks() {
+    try { return JSON.parse(localStorage.getItem('tasks') || '[]'); }
+    catch { return []; }
+  }
+
+  function saveTasks(tasks) {
+    localStorage.setItem('tasks', JSON.stringify(tasks));
+  }
+
+  function addTask() {
+    const input = document.getElementById('taskInput');
+    const name = input.value.trim();
+    if (!name) { input.focus(); return; }
+
+    const tasks = loadTasks();
+    tasks.unshift({
+      id: Date.now(),
+      name,
+      status: document.getElementById('statusInput').value
+    });
+    saveTasks(tasks);
+    input.value = '';
+    input.focus();
+    render();
+  }
+
+  function updateStatus(id, status) {
+    const tasks = loadTasks().map(t => t.id === id ? { ...t, status } : t);
+    saveTasks(tasks);
+    render();
+  }
+
+  function deleteTask(id) {
+    saveTasks(loadTasks().filter(t => t.id !== id));
+    render();
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const tasks = loadTasks();
+    const visible = filter === 'all' ? tasks : tasks.filter(t => t.status === filter);
+
+    document.getElementById('countBar').textContent =
+      `${visible.length} 件 / 合計 ${tasks.length} 件`;
+
+    const list = document.getElementById('taskList');
+    if (visible.length === 0) {
+      list.innerHTML = '<div class="empty">タスクがありません</div>';
+      return;
+    }
+
+    list.innerHTML = visible.map(t => `
+      <div class="task-card ${t.status === 'done' ? 'done' : ''}">
+        <div class="task-main">
+          <div class="task-name">${escHtml(t.name)}</div>
+          <select class="status-select s-${t.status}"
+            onchange="updateStatus(${t.id}, this.value); this.className='status-select s-'+this.value">
+            ${Object.entries(STATUS_LABEL).map(([v, l]) =>
+              `<option value="${v}" ${t.status === v ? 'selected' : ''}>${l}</option>`
+            ).join('')}
+          </select>
+        </div>
+        <button class="btn-delete" onclick="deleteTask(${t.id})" title="削除">×</button>
+      </div>
+    `).join('');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Enterキーで追加
+  document.getElementById('taskInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') addTask();
+  });
+
+  render();
+</script>
+</body>
+</html>
